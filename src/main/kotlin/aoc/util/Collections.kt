@@ -67,3 +67,6 @@ fun <T> Iterable<T>.frequencies(): Map<T, Long> {
     for (element in this) counts[element] = Math.addExact(counts[element] ?: 0L, 1L)
     return counts
 }
+
+/** Multiples a list of numbers together **/
+fun <T: Number> Iterable<T>.multiply(): Long = fold(1L) { acc, t -> acc * t.toLong()}
