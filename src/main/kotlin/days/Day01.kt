@@ -2,19 +2,18 @@ package days
 
 import aoc.Puzzle
 import aoc.PuzzleInput
-import aoc.util.multiply
+import aoc.util.frequencies
+import aoc.util.product
 
 class Day01 : Puzzle {
-    private fun getOrderedList(input: List<Long>): List<Long> = input
-        .groupBy { it } // Group the numbers
-        .mapValues { it.value.count() } // Get the count
+    private fun getOrderedList(input: List<Long>): List<Long> = input.frequencies()
         .entries
-        .sortedByDescending { it.value } // Sort them by the count descending
-        .map { it.key } // Map it back to keys
+        .sortedByDescending { it.value }
+        .map { it.key }
 
     override fun part1(input: PuzzleInput): Long =
-        getOrderedList(input.longs()).take(3).multiply()
+        getOrderedList(input.longs()).take(3).product()
 
     override fun part2(input: PuzzleInput): Long =
-        getOrderedList(input.longs()).takeLast(3).multiply()
+        getOrderedList(input.longs()).takeLast(3).product()
 }

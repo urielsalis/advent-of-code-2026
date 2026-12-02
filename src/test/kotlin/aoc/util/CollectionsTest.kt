@@ -55,4 +55,11 @@ class CollectionsTest {
         assertEquals(mapOf("a" to 2L, null to 2L, "b" to 1L), listOf("a", null, "b", "a", null).frequencies())
         assertEquals(emptyMap(), emptyList<Int>().frequencies())
     }
+
+    @Test
+    fun `product multiplies as long and rejects overflow`() {
+        assertEquals(24L, listOf(2, 3, 4).product())
+        assertEquals(1L, emptyList<Long>().product())
+        assertFailsWith<ArithmeticException> { listOf(Long.MAX_VALUE, 2L).product() }
+    }
 }

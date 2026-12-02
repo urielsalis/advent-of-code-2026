@@ -68,5 +68,5 @@ fun <T> Iterable<T>.frequencies(): Map<T, Long> {
     return counts
 }
 
-/** Multiples a list of numbers together **/
-fun <T: Number> Iterable<T>.multiply(): Long = fold(1L) { acc, t -> acc * t.toLong()}
+/** Product of whole numbers as a Long; the empty product is 1. Throws on overflow. */
+fun <T : Number> Iterable<T>.product(): Long = fold(1L) { acc, n -> Math.multiplyExact(acc, n.toLong()) }
