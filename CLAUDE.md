@@ -1,0 +1,9 @@
+- Scaffold a day with ./aoc new 01 (creates solution, sample tests, and sample/real input files).
+- Run all days with ./aoc run all (or ./run_all_days.sh).
+- Run one day with ./aoc run 01; add --sample or --part 1/2 as needed.
+- Run tests with ./aoc test [day], and the full quality gate with ./aoc check.
+- You should make code idiomatic and easy to read and follow
+- You should run the day's code to verify it works
+- When changing utilities, run ./aoc check and ./aoc run all.
+- Use the standard src/main/kotlin and src/test/kotlin layout; see docs/UTILITIES.md before reinventing helpers.
+- Don't add comments everywhere
