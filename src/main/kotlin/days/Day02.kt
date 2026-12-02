@@ -5,59 +5,36 @@ import aoc.PuzzleInput
 import aoc.util.frequencies
 
 class Day02 : Puzzle {
-    private enum class Color(val num: Int, val c: Char) {
-        Red(1, 'r'),
-        Orange(2, 'o'),
-        Yellow(3, 'y'),
-        Green(4, 'g'),
-        Blue(5, 'b'),
-        Violet(6, 'v');
+    private enum class Color(val c: Char) {
+        Red('r'), Orange('o'), Yellow('y'), Green('g'), Blue('b'), Violet('v');
+
+        fun stepsTo(other: Color) = (other.ordinal - ordinal - 1).mod(entries.size) + 1
 
         companion object {
-            fun resolveColor(c: Char) = entries.first { it.c == c }
+            fun of(c: Char) = entries.first { it.c == c }
         }
     }
 
-    private fun calculateDifference(current: Color, new: Color): Int {
-        if (current.num < new.num) {
-            return new.num - current.num
-        }
-        return 6 - current.num + new.num
-    }
+    private fun parse(input: PuzzleInput) = input.text.map(Color::of)
 
-    private fun runProgram(colors: List<Color>): Long {
-        var totalDistance = 0L
-        var currentColor = Color.Red
-        colors.forEach { new ->
-            totalDistance += calculateDifference(currentColor, new)
-            currentColor = new
-        }
-        return totalDistance
-    }
+    private fun totalSteps(colors: List<Color>): Long =
+        (listOf(Color.Red) + colors).zipWithNext { a, b -> a.stepsTo(b).toLong() }.sum()
 
-    override fun part1(input: PuzzleInput): Long {
-        return runProgram(input.text.toCharArray().map { Color.resolveColor(it) })
-    }
+    override fun part1(input: PuzzleInput): Long = totalSteps(parse(input))
 
-    private fun calculateFurthestColor(remaining: Set<Color>, current: Color): Color {
-        if(remaining.contains(current)) {
-            return current
-        }
-        return remaining.maxBy { calculateDifference(current, it) }
-    }
+    private fun furthestColor(remaining: Set<Color>, current: Color): Color =
+        if (current in remaining) current else remaining.maxBy { current.stepsTo(it) }
 
     override fun part2(input: PuzzleInput): Long {
-        val freqs =
-            input.text.toCharArray().map { Color.resolveColor(it) }.frequencies().toMutableMap()
-        var finalProgram = mutableListOf<Color>()
-        var lastColor = Color.Red
-        while(freqs.isNotEmpty()) {
-            val furthestColor = calculateFurthestColor(freqs.keys, lastColor)
-            finalProgram.addAll(List(freqs[furthestColor]!!.toInt()) { furthestColor })
-            freqs.remove(furthestColor)
-            lastColor = furthestColor
+        val freqs = parse(input).frequencies().toMutableMap()
+        val program = mutableListOf<Color>()
+        var last = Color.Red
+        while (freqs.isNotEmpty()) {
+            val furthest = furthestColor(freqs.keys, last)
+            val count = freqs.remove(furthest)!!.toInt()
+            repeat(count) { program += furthest }
+            last = furthest
         }
-
-        return runProgram(finalProgram)
+        return totalSteps(program)
     }
 }
