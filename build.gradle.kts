@@ -13,6 +13,7 @@ dependencies {
     add(detektCli.name, "io.gitlab.arturbosch.detekt:detekt-cli:1.23.8")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation(kotlin("test-junit5"))
+    testImplementation("org.junit.jupiter:junit-jupiter-params")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
