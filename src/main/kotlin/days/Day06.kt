@@ -4,17 +4,15 @@ import aoc.Puzzle
 import aoc.PuzzleInput
 import aoc.util.Grid
 import aoc.util.Point
-import aoc.util.bfsDistances
 
 class Day06 : Puzzle {
     private fun parseGraph(lines: List<String>): Map<Int, Set<Int>> {
         val graph = mutableMapOf<Int, MutableSet<Int>>()
         for (line in lines) {
-            val (lightStr, links) = line.split("-")
-            val light = lightStr.toInt()
-            for (other in links.split(",").map { it.toInt() }) {
-                graph.getOrPut(light) { mutableSetOf() } += other
-                graph.getOrPut(other) { mutableSetOf() } += light
+            val ids = line.split("-", ",").map { it.toInt() }
+            for (other in ids.drop(1)) {
+                graph.getOrPut(ids.first()) { mutableSetOf() } += other
+                graph.getOrPut(other) { mutableSetOf() } += ids.first()
             }
         }
         return graph
@@ -46,10 +44,8 @@ class Day06 : Puzzle {
     }
 
     override fun part1(input: PuzzleInput): Int {
-        val graph = parseGraph(input.lines)
-        val corners = graph.keys.filter { graph.isCorner(it) }
-        val distanceFromCorners = corners.map { corner -> bfsDistances(corner) { graph.getValue(it) } }
-        return graph.keys.single { id -> distanceFromCorners.map { it.getValue(id) }.toSet().size == 1 }
+        val grid = buildGrid(parseGraph(input.lines))
+        return grid[Point(grid.height / 2, grid.width / 2)]
     }
 
     override fun part2(input: PuzzleInput): String {
