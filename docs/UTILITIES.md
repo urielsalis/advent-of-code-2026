@@ -57,6 +57,7 @@ digits[Point(1, 0)]                       // 3
 | `getOrNull(point)` | Returns null outside the grid. Nullable cells also return null. |
 | `point in grid` | Tests both coordinates. |
 | `positions()` | Lazy `Sequence<Point>` in row-major order. |
+| `positionOf(value)` | First position holding `value` in row-major order; throws `NoSuchElementException` if absent. |
 | `neighbors4(point)` | In-bounds points in north/east/south/west order. |
 | `neighbors8(point)` | In-bounds points including diagonals, in row-major order; excludes the point itself. |
 | `parseCharGrid(lines)` | `Grid<Char>` preserving whitespace and empty rows, without trimming. |
@@ -77,6 +78,7 @@ letters.rotateClockwise()        // rows: da, eb, fc
 letters.rotateCounterClockwise() // rows: cf, be, ad
 letters.flipHorizontal()         // rows: cba, fed (mirror left/right)
 letters.flipVertical()           // rows: def, abc (mirror top/bottom)
+letters.orientations()           // all 8 rotations/reflections, starting with the original
 ```
 
 Transpose and quarter turns swap `height`/`width`. A 2 × 0 grid becomes a 0 × 2

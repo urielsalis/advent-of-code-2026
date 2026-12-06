@@ -23,6 +23,9 @@ class Grid<T> private constructor(rows: List<List<T>>, val width: Int) {
         }
     }
 
+    /** First position holding [value] in row-major order; throws [NoSuchElementException] if absent. */
+    fun positionOf(value: T): Point = positions().first { get(it) == value }
+
     /** In-bounds adjacent points in NORTH, EAST, SOUTH, WEST order. */
     fun neighbors4(point: Point): List<Point> = neighbors(point, Direction.entries.map { it.delta })
 
@@ -45,6 +48,12 @@ class Grid<T> private constructor(rows: List<List<T>>, val width: Int) {
 
     /** Mirrors top to bottom, reversing the order of rows. */
     fun flipVertical(): Grid<T> = Grid(cells.reversed(), width)
+
+    /** All 8 rotations and reflections: each quarter turn, unflipped and flipped. */
+    fun orientations(): List<Grid<T>> = generateSequence(this) { it.rotateClockwise() }
+        .take(4)
+        .flatMap { listOf(it, it.flipHorizontal()) }
+        .toList()
 
     private fun neighbors(point: Point, deltas: List<Point>): List<Point> = deltas.mapNotNull { delta ->
         val row = point.row.toLong() + delta.row

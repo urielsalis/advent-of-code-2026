@@ -58,6 +58,23 @@ class GridTest {
     }
 
     @Test
+    fun `positionOf finds the first match in row-major order`() {
+        val grid = parseCharGrid(listOf("ab", "ba"))
+        assertEquals(Point(0, 1), grid.positionOf('b'))
+        assertFailsWith<NoSuchElementException> { grid.positionOf('z') }
+    }
+
+    @Test
+    fun `orientations are the 8 distinct rotations and reflections`() {
+        val grid = parseCharGrid(listOf("ab", "cd"))
+        val rowMajor = grid.orientations().map { g -> g.positions().map { g[it] }.joinToString("") }
+        assertEquals(
+            listOf("abcd", "badc", "cadb", "acbd", "dcba", "cdab", "bdac", "dbca"),
+            rowMajor,
+        )
+    }
+
+    @Test
     fun `grid bounds and empty shapes are explicit`() {
         val grid = Grid(listOf(listOf(1)))
         assertTrue(Point(0, 0) in grid)
