@@ -213,6 +213,43 @@ not insert implicitly. Representatives can change after unions. Iterative path
 compression and union by size keep operations near constant amortized time.
 This is mutable state, not a persistent or thread-safe structure.
 
+## Fractions and linear systems
+
+```kotlin
+Fraction.of(2, -4)                   // -1/2
+1.fraction / 3.fraction + Fraction.ONE // 4/3
+
+val system = LinearSystem<String>()
+system.add(mapOf("x" to 1, "y" to 1), 10)   // x + y = 10
+system.add(mapOf("x" to 1, "y" to -1), 2)   // x - y = 2
+system.add(mapOf("g" to 1, "h" to -1), 0)   // g = h, nothing pins them down
+val solution = system.solve()
+solution.valueOf("x")   // 6
+solution.valueOf("g")   // null: depends on a free variable
+solution.valueOf("q")   // null: never appeared
+```
+
+`Fraction` is an exact rational over `Long`, always in lowest terms with a positive
+denominator, so `equals`/`hashCode` compare values. `+ - * /`, unary minus, and
+`compareTo` throw `ArithmeticException` on overflow instead of wrapping, and on a
+zero denominator or division by zero. `Int.fraction` and `Long.fraction` build
+whole numbers.
+
+`LinearEquation<V>` is a sparse row: `terms: Map<V, Fraction>` summing to
+`constant`. `of` drops zero coefficients; `coefficientOf` returns zero for absent
+variables; `scaledBy` and `plus` return new equations. `isContradiction` is true
+for `0 = c` with `c != 0`.
+
+`LinearSystem<V>` collects equations with `add(equation)` or
+`add(Map<V, Int>, Int)` and solves them with sparse Gauss-Jordan elimination: a
+variable-to-rows index keeps each elimination to the rows that mention the pivot,
+and the shortest row is pivoted first to limit fill-in. `solve()` throws
+`IllegalStateException` for contradictory equations; redundant ones are accepted.
+`LinearSolution.valueOf` returns a value only for variables the equations fully
+determine. `solve()` mutates the system into reduced form, so solve each system
+once. Thousands of sparse equations solve in well under a second; dense systems
+with large coefficients can overflow `Long`.
+
 ## Math, intervals, combinatorics, and other algorithms
 
 See the [numbers and algorithms cookbook](NUMBERS_AND_ALGORITHMS.md) for detailed
@@ -252,7 +289,10 @@ Tests are under `src/test/kotlin/aoc/util`, using `kotlin.test` with the project
 JUnit integration. `GridTest`, `GeometryTest`, `SearchTest`, `GraphAlgorithmsTest`,
 `UnionFindTest`, and `AStarTest` cover geometry/search, including numeric limits,
 empty dimensions, deep graphs, disconnected nodes, cycles, and reopening with
-inconsistent admissible heuristics. The cookbook lists the math/collection tests.
+inconsistent admissible heuristics. `FractionTest`, `LinearEquationTest`, and
+`LinearSystemTest` cover exact arithmetic, overflow, free variables,
+contradictions, and a 2000-equation sparsity check. The cookbook lists the
+math/collection tests.
 
 Run the utility suite after any in-progress Gradle setup finishes:
 
