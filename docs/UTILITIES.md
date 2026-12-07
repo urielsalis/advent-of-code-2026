@@ -242,6 +242,9 @@ variables; `scaledBy`, `plus`, `solvedFor(v)` (rescale so v has coefficient 1), 
 equations. `isContradiction` is true
 for `0 = c` with `c != 0`.
 
+`LinearExpression<V>` builds equations that read like the maths:
+`2 * variable("a") - variable("b") eq 0`. `eq` binds looser than `+ - *`.
+
 `LinearSystem<V>` collects equations with `add(equation)` or
 `add(Map<V, Int>, Int)` and solves them with sparse Gauss-Jordan elimination: a
 variable-to-rows index keeps each elimination to the rows that mention the pivot,
