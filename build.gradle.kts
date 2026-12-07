@@ -10,7 +10,6 @@ repositories {
 val detektCli = configurations.create("detektCli")
 
 dependencies {
-    implementation("tools.aqua:z3-turnkey:5.3.3")
     add(detektCli.name, "io.gitlab.arturbosch.detekt:detekt-cli:1.23.8")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation(kotlin("test-junit5"))
