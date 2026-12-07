@@ -15,33 +15,40 @@ class LinearSystem<V> {
 
     /** @throws IllegalStateException if the equations contradict each other. */
     fun solve(): LinearSolution<V> {
-        val pivotRowOf = mutableMapOf<V, Int>()
-        val pivotRows = mutableSetOf<Int>()
+        val solvedRowOf = mutableMapOf<V, Int>()
+        val solvedRows = mutableSetOf<Int>()
         while (true) {
-            // Fewest terms first limits fill-in, keeping rows sparse.
-            val id = rows.keys
-                .filter { it !in pivotRows && rows.getValue(it).terms.isNotEmpty() }
-                .minByOrNull { rows.getValue(it).terms.size }
-                ?: break
-            val row = rows.getValue(id)
-            val v = row.variables.first()
-            val pivot = row.scaledBy(Fraction.ONE / row.coefficientOf(v))
-            put(id, pivot)
-            // Snapshot: put() removes r from index[v] as v cancels out.
-            for (r in index[v].orEmpty().toList()) {
-                if (r == id) continue
-                val other = rows.getValue(r)
-                put(r, other + pivot.scaledBy(-other.coefficientOf(v)))
-            }
-            pivotRowOf[v] = id
-            pivotRows += id
+            val id = shortestUnsolvedRow(solvedRows) ?: break
+            val variable = rows.getValue(id).variables.first()
+            put(id, rows.getValue(id).solvedFor(variable))
+            substituteEverywhereElse(variable, id)
+            solvedRowOf[variable] = id
+            solvedRows += id
         }
-        val values = pivotRowOf
+        return solutionFrom(solvedRowOf)
+    }
+
+    // Fewest terms first limits fill-in, keeping rows sparse.
+    private fun shortestUnsolvedRow(solvedRows: Set<Int>): Int? =
+        rows.filter { (id, row) -> id !in solvedRows && row.terms.isNotEmpty() }
+            .minByOrNull { (_, row) -> row.terms.size }
+            ?.key
+
+    private fun substituteEverywhereElse(variable: V, solvedId: Int) {
+        val solution = rows.getValue(solvedId)
+        // Snapshot: put() removes ids from index[variable] as the variable cancels out.
+        for (id in index[variable].orEmpty().toList()) {
+            if (id != solvedId) put(id, rows.getValue(id).substituting(variable, solution))
+        }
+    }
+
+    // A solved row holds its variable plus any free variables it still depends on.
+    private fun solutionFrom(solvedRowOf: Map<V, Int>): LinearSolution<V> = LinearSolution(
+        solvedRowOf
             .mapValues { (_, id) -> rows.getValue(id) }
             .filterValues { it.terms.size == 1 }
-            .mapValues { (_, row) -> row.constant }
-        return LinearSolution(values)
-    }
+            .mapValues { (_, row) -> row.constant },
+    )
 
     /** The only place rows change, so the index always matches them. */
     private fun put(id: Int, equation: LinearEquation<V>) {

@@ -237,7 +237,9 @@ whole numbers.
 
 `LinearEquation<V>` is a sparse row: `terms: Map<V, Fraction>` summing to
 `constant`. `of` drops zero coefficients; `coefficientOf` returns zero for absent
-variables; `scaledBy` and `plus` return new equations. `isContradiction` is true
+variables; `scaledBy`, `plus`, `solvedFor(v)` (rescale so v has coefficient 1), and
+`substituting(v, solution)` (remove v using an equation solved for it) return new
+equations. `isContradiction` is true
 for `0 = c` with `c != 0`.
 
 `LinearSystem<V>` collects equations with `add(equation)` or

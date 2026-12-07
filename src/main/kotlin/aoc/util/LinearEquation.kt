@@ -25,6 +25,13 @@ class LinearEquation<V> private constructor(val terms: Map<V, Fraction>, val con
         constant + other.constant,
     )
 
+    /** Rescales so [variable] has coefficient 1. */
+    fun solvedFor(variable: V): LinearEquation<V> = scaledBy(Fraction.ONE / coefficientOf(variable))
+
+    /** Removes [variable] using [solution], an equation already [solvedFor] it. */
+    fun substituting(variable: V, solution: LinearEquation<V>): LinearEquation<V> =
+        this + solution.scaledBy(-coefficientOf(variable))
+
     /** Readable form for debugging, e.g. "x - 2*y = 1/2". */
     override fun toString(): String {
         if (terms.isEmpty()) return "0 = $constant"

@@ -49,6 +49,20 @@ class LinearEquationTest {
     }
 
     @Test
+    fun `solvedFor makes the variable's coefficient one`() {
+        val solved = equation("x" to -2, "y" to 4, constant = 6).solvedFor("x")
+        assertEquals("x - 2*y = -3", solved.toString())
+    }
+
+    @Test
+    fun `substituting removes the variable`() {
+        // (x + y = 10) with x - y = 2 substituted in leaves 2y = 8
+        val result = equation("x" to 1, "y" to 1, constant = 10)
+            .substituting("x", equation("x" to 1, "y" to -1, constant = 2))
+        assertEquals("2*y = 8", result.toString())
+    }
+
+    @Test
     fun `no terms with a nonzero constant is a contradiction`() {
         assertTrue(equation(constant = 5).isContradiction)
     }
