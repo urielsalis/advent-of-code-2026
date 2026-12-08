@@ -32,7 +32,7 @@ class Day08Test {
     @Test
     fun part2Real() {
         assertEquals(
-            expected = "",
+            expected = "wtkvvwjdqwtkdmvw",
             actual = Day08().part2(PuzzleInput.read(8, sample = false)),
         )
     }
